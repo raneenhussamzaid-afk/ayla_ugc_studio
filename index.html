@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>استوديو Faceless UGC</title>
+  <title>استوديو Ayla Faceless UGC</title>
   <style>
     body { margin: 0; font-family: system-ui, sans-serif; background: #0f1117; color: #f3f4f6; padding: 20px; line-height: 1.6; }
-    .wrap { max-width: 980px; margin: 0 auto; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
     .box { background: #181b24; border: 1px solid #2c3142; border-radius: 12px; padding: 16px; }
     h1 { margin: 0 0 4px; font-size: 1.5rem; }
     h2 { margin: 0 0 10px; font-size: 1.1rem; }
@@ -19,21 +19,51 @@
     button.del { background: #33394d; margin: 0; padding: 4px 8px; font-size: 0.8rem; }
     .out { margin-top: 12px; padding: 11px; border-radius: 8px; background: #202430; border: 1px dashed #3a4158; white-space: pre-wrap; font-size: 0.88rem; }
     .shot { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: #202430; border-right: 3px solid #7c5cff; font-size: 0.86rem; }
+    .preview-wrap { margin-top: 12px; display: flex; flex-direction: column; align-items: center; }
+    canvas { max-width: 100%; height: auto; border-radius: 12px; border: 1px solid #2c3142; background: #111; }
     table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.86rem; }
     th, td { border-bottom: 1px solid #2c3142; padding: 7px; text-align: right; }
     .stats { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
-    .stat { flex: 1; min-width: 110px; background: #202430; padding: 9px; border-radius: 8px; }
+    .stat { flex: 1; min-width: 100px; background: #202430; padding: 9px; border-radius: 8px; }
     .stat b { display: block; font-size: 1.05rem; color: #22c55e; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <h1>استوديو Faceless UGC</h1>
-    <p class="sub">توليد سكربتات إعلانات بدون وجه + تقسيم المشاهد + أوامر الحركة + متتبع الطلبات</p>
+    <h1>استوديو Ayla Faceless UGC</h1>
+    <p class="sub">رفع صورة المنتج وتجهيز إطار الإعلان + توليد السكربت والمشاهد + أوامر الحركة + متتبع الطلبات</p>
 
     <div class="grid">
+      <!-- 1. رفع صورة المنتج وتجهيز إطار الإعلان -->
       <div class="box">
-        <h2>1. مولّد السكربت والمشاهد</h2>
+        <h2>1. رفع صورة المنتج وإطار الإعلان (9:16)</h2>
+        <label>ارفعي صورة المنتج من جهازكِ</label>
+        <input type="file" id="imgUpload" accept="image/*" />
+
+        <label>نص الـ Hook أعلى الصورة</label>
+        <input id="hookText" value="أخيراً لقيت الحل اللي يفرق من أول مرة!" oninput="drawCanvas()" />
+
+        <label>نص الدعوة للشراء أسفل الصورة (CTA)</label>
+        <input id="ctaText" value="اطلبيه الآن قبل نفاذ الكمية ✨" oninput="drawCanvas()" />
+
+        <label>لون الخلفية الإعلانية</label>
+        <select id="bgTheme" onchange="drawCanvas()">
+          <option value="#f5ebe0">بيج دافئ (أسلوب منزلي طبيعي)</option>
+          <option value="#1e1b2e">داكن عصري (فخامة)</option>
+          <option value="#e8f3ee">أخضر ناعم (عناية وطبيعة)</option>
+          <option value="#fdf2f8">وردي ناعم (تجميل)</option>
+        </select>
+
+        <button class="ok" onclick="downloadFrame()">تحميل صورة الإعلان جاهزة</button>
+
+        <div class="preview-wrap">
+          <canvas id="adCanvas" width="540" height="960"></canvas>
+        </div>
+      </div>
+
+      <!-- 2. مولّد السكربت والمشاهد -->
+      <div class="box">
+        <h2>2. مولّد السكربت والمشاهد</h2>
         <label>اسم المنتج</label>
         <input id="pName" placeholder="مثال: سيروم ترطيب" />
 
@@ -55,12 +85,10 @@
 
         <div id="scriptOut" class="out">سيظهر السكربت هنا...</div>
         <div id="shotsOut"></div>
-      </div>
 
-      <div class="box">
-        <h2>2. أمر تحريك اللقطة (Motion Prompt)</h2>
+        <h2 style="margin-top:20px;">3. أمر تحريك الصورة إلى فيديو (Motion Prompt)</h2>
         <label>وصف حركة المنتج</label>
-        <textarea id="mDesc" rows="2" placeholder="مثال: يد تضع المنتج على طاولة خشبية بإضاءة شباك"></textarea>
+        <textarea id="mDesc" rows="2" placeholder="مثال: حركة كاميرا بطيئة تقترب من المنتج مع إضاءة شباك صباحية"></textarea>
 
         <label>الأجواء</label>
         <select id="mMood">
@@ -71,9 +99,12 @@
 
         <button onclick="makePrompt()">توليد الأمر</button>
         <div id="promptOut" class="out">سيظهر الأمر الإنجليزي الجاهز للنسخ هنا...</div>
+      </div>
 
-        <h2 style="margin-top:20px;">3. متتبع طلبات الزبائن</h2>
-        <label>اسم العميل</label>
+      <!-- 4. متتبع طلبات الزبائن -->
+      <div class="box">
+        <h2>4. متتبع طلبات الزبائن والأرباح</h2>
+        <label>اسم العميل / المتجر</label>
         <input id="cName" placeholder="مثال: متجر أمل" />
 
         <label>عدد الفيديوهات والسعر ($)</label>
@@ -99,6 +130,83 @@
   </div>
 
   <script>
+    let uploadedImg = null;
+    const canvas = document.getElementById("adCanvas");
+    const ctx = canvas.getContext("2d");
+
+    document.getElementById("imgUpload").addEventListener("change", function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+          uploadedImg = img;
+          drawCanvas();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function drawCanvas() {
+      const bg = document.getElementById("bgTheme").value;
+      const hook = document.getElementById("hookText").value;
+      const cta = document.getElementById("ctaText").value;
+      const isDark = bg === "#1e1b2e";
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // رسم الصورة في المنتصف
+      if (uploadedImg) {
+        const boxW = 440, boxH = 540, boxX = 50, boxY = 200;
+        const ratio = Math.min(boxW / uploadedImg.width, boxH / uploadedImg.height);
+        const w = uploadedImg.width * ratio;
+        const h = uploadedImg.height * ratio;
+        const x = boxX + (boxW - w) / 2;
+        const y = boxY + (boxH - h) / 2;
+        ctx.drawImage(uploadedImg, x, y, w, h);
+      } else {
+        ctx.strokeStyle = isDark ? "#555" : "#bbb";
+        ctx.setLineDash([8, 6]);
+        ctx.strokeRect(60, 220, 420, 500);
+        ctx.setLineDash([]);
+        ctx.fillStyle = isDark ? "#aaa" : "#666";
+        ctx.font = "bold 22px system-ui";
+        ctx.textAlign = "center";
+        ctx.fillText("ارفعي صورة المنتج لتظهر هنا", 270, 470);
+      }
+
+      // شريط الـ Hook العلوي
+      ctx.fillStyle = isDark ? "#ffffff" : "#111827";
+      ctx.beginPath();
+      ctx.roundRect(40, 65, 460, 95, 18);
+      ctx.fill();
+
+      ctx.fillStyle = isDark ? "#111827" : "#ffffff";
+      ctx.font = "bold 22px system-ui";
+      ctx.textAlign = "center";
+      ctx.fillText(hook.slice(0, 38), 270, 120);
+
+      // شريط الـ CTA السفلي
+      ctx.fillStyle = "#7c5cff";
+      ctx.beginPath();
+      ctx.roundRect(65, 790, 410, 75, 36);
+      ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 21px system-ui";
+      ctx.fillText(cta.slice(0, 35), 270, 835);
+    }
+
+    function downloadFrame() {
+      const link = document.createElement("a");
+      link.download = "ugc-product-frame.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
     function makeScript() {
       const name = document.getElementById("pName").value.trim() || "هذا المنتج";
       const prob = document.getElementById("pProb").value.trim() || "هذي المشكلة اليومية";
@@ -163,6 +271,7 @@
       drawList();
     }
 
+    drawCanvas();
     drawList();
   </script>
 </body>
